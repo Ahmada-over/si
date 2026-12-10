@@ -15,9 +15,14 @@ function createPrismaClient() {
 
   const pool = new Pool({
     connectionString,
-    max: 5,
-    idleTimeoutMillis: 30_000,
-    connectionTimeoutMillis: 15_000,
+    max: 3,
+    idleTimeoutMillis: 20_000,
+    connectionTimeoutMillis: 30_000,
+    allowExitOnIdle: false,
+  });
+
+  pool.on("error", (error) => {
+    console.error("Pool PostgreSQL Neon:", error);
   });
 
   const adapter = new PrismaPg(pool);
