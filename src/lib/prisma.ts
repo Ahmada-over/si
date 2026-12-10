@@ -1,6 +1,5 @@
-import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaNeon } from "@prisma/adapter-neon";
 import { PrismaClient } from "@/generated/prisma/client";
-import { Pool } from "pg";
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
@@ -13,19 +12,18 @@ function createPrismaClient() {
     throw new Error("DATABASE_URL n’est pas configurée");
   }
 
-  const pool = new Pool({
-    connectionString,
-    max: 3,
-    idleTimeoutMillis: 20_000,
-    connectionTimeoutMillis: 30_000,
-    allowExitOnIdle: false,
-  });
+  const adapter = new PrismaNeon(
+    { connectionString },
+    {
+      onPoolError: (error) => {
+        console.error("Pool Neon:", error);
+      },
+      onConnectionError: (error) => {
+        console.error("Connexion Neon:", error);
+      },
+    },
+  );
 
-  pool.on("error", (error) => {
-    console.error("Pool PostgreSQL Neon:", error);
-  });
-
-  const adapter = new PrismaPg(pool);
   return new PrismaClient({ adapter });
 }
 
