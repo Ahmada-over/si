@@ -38,13 +38,13 @@ export default function Home() {
 				</Link>
 				<div className="flex items-center gap-3">
 					<Link
-						href="/signin"
+						href="/sign-in"
 						className="hidden rounded-full px-5 py-2.5 text-sm font-medium text-zinc-300 hover:text-white sm:block"
 					>
 						Se connecter
 					</Link>
 					<Link
-						href="/signup"
+						href="/sign-up"
 						className="rounded-full bg-[#d4ff00] px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-[#e1ff52]"
 					>
 						Commencer
