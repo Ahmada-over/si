@@ -35,31 +35,27 @@ export async function POST(
       return NextResponse.json(target, { status: 200 });
     }
 
-    const result = await prisma.$transaction(async (tx) => {
-      const revokedUser = await tx.user.update({
-        where: { id: target.id },
-        data: { status: "revoked" },
-      });
-
-      const actor = await tx.user.findFirst({
-        where: { organizationId: organization.id, clerkUserId: userId },
-      });
-
-      await tx.auditLog.create({
-        data: {
-          organizationId: organization.id,
-          userId: actor?.id,
-          action: "user.revoked",
-          entityType: "user",
-          entityId: target.id,
-          metadata: { email: target.email, previousStatus: target.status },
-        },
-      });
-
-      return revokedUser;
+    const actor = await prisma.user.findFirst({
+      where: { organizationId: organization.id, clerkUserId: userId },
     });
 
-    return NextResponse.json(result, { status: 200 });
+    const revokedUser = await prisma.user.update({
+      where: { id: target.id },
+      data: { status: "revoked" },
+    });
+
+    await prisma.auditLog.create({
+      data: {
+        organizationId: organization.id,
+        userId: actor?.id,
+        action: "user.revoked",
+        entityType: "user",
+        entityId: target.id,
+        metadata: { email: target.email, previousStatus: target.status },
+      },
+    });
+
+    return NextResponse.json(revokedUser, { status: 200 });
   } catch (error) {
     console.error("Erreur révocation utilisateur:", error);
     return NextResponse.json({ error: "Impossible de révoquer l’utilisateur" }, { status: 500 });
