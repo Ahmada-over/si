@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 
 export async function POST(
   _request: Request,
-  context: RouteContext<"/api/users/[id]/revoke">,
+  context: { params: Promise<{ id: string }> }
 ) {
   const { userId, orgId } = await auth();
 
@@ -58,6 +58,6 @@ export async function POST(
     return NextResponse.json(revokedUser, { status: 200 });
   } catch (error) {
     console.error("Erreur révocation utilisateur:", error);
-    return NextResponse.json({ error: "Impossible de révoquer l’utilisateur" }, { status: 500 });
+    return NextResponse.json({ error: "Impossible de révoquer l'utilisateur" }, { status: 500 });
   }
 }

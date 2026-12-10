@@ -37,7 +37,7 @@ export default async function AuditPage() {
             Aucun événement enregistré.
           </div>
         ) : (
-          logs.map((log) => (
+          logs.map((log: { id: string; action: string; entityType: string; entityId: string | null; createdAt: Date }) => (
             <div
               key={log.id}
               className="border-b border-[#1f1f1f] px-5 py-4 last:border-0"
